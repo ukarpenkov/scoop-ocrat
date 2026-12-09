@@ -1,13 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Local OCR for screenshots and images",
   "homepage": "https://github.com/ukarpenkov/ocrat",
   "license": "Proprietary",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/ukarpenkov/ocrat/releases/download/v2.0.0/ocrat-2.0.0-win-x64.zip",
-      "hash": "d22e2d33821155b6161f92d0bb1af39312ce8c80d71affaa4de20fe2d26e7ba4"
+      "url": "https://github.com/ukarpenkov/ocrat/releases/download/v2.0.1/ocrat-2.0.1-win-x64.zip",
+      "hash": "0a774b46ba029efad031a2bb5cc09dda92abb488cf373542440890b50f960c54"
     }
   },
   "bin": [
