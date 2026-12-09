@@ -12,12 +12,20 @@
   Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
   ```
 
+- Git, because Scoop stores custom buckets as Git repositories. A clean Windows 11 does not include it. Install it once through Scoop:
+
+  ```powershell
+  scoop install git
+  ```
+
 ## Install
 
 ```powershell
 scoop bucket add ocrat https://github.com/ukarpenkov/scoop-ocrat
 scoop install ocrat
 ```
+
+Without Git, `scoop bucket add` fails with `ERROR Git is required for buckets. Run 'scoop install git' and try again.`
 
 Scoop installs into the user profile:
 

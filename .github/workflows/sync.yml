@@ -61,6 +61,14 @@ jobs:
         if: steps.fetch.outputs.available == 'true'
         run: |
           set -euo pipefail
+          current_version="$(jq -r '.version // empty' bucket/ocrat.json 2>/dev/null || true)"
+          if [[ "$current_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            newest="$(printf '%s\n%s\n' "$current_version" "${{ steps.fetch.outputs.version }}" | sort -V | tail -n 1)"
+            if [ "$newest" != "${{ steps.fetch.outputs.version }}" ]; then
+              echo "Refusing to downgrade the bucket from ${current_version} to ${{ steps.fetch.outputs.version }}."
+              exit 0
+            fi
+          fi
           if cmp -s "$RUNNER_TEMP/ocrat.json" bucket/ocrat.json; then
             echo "bucket/ocrat.json already matches ocrat ${{ steps.fetch.outputs.version }}."
             exit 0
