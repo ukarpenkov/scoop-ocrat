@@ -72,6 +72,8 @@ If no warning appears, no action is needed.
 
 Scoop downloads the portable zip and extracts it with 7-Zip. 7-Zip does not propagate the Mark-of-the-Web to extracted files by default, so a Scoop-installed copy often starts without SmartScreen. This has not been confirmed on a clean Windows 11 x64 installation. A zip downloaded through a browser carries the Mark-of-the-Web, and its `ocrat.exe` may trigger the warning. The bucket does not remove the Mark-of-the-Web and does not bypass SmartScreen. Do not disable SmartScreen to install OCRat.
 
+Non-interactive install, update, and uninstall were exercised on `windows-2022` CI. Interactive install on Windows 11 x64, the GUI, and real OCR recognition were not tested because no Windows 11 machine was available.
+
 If Windows 11 Smart App Control is enforcing, it may block an unsigned build with no "Run anyway" option. That is a Windows policy, not something this bucket works around.
 
 ## How the manifest is updated
