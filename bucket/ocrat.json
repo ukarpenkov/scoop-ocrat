@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
   "version": "2.0.0",
-  "description": "Local OCR for screenshots and images",
+  "description": "stale local test",
   "homepage": "https://github.com/ukarpenkov/ocrat",
   "license": "Proprietary",
   "architecture": {
