@@ -1,0 +1,73 @@
+name: Sync the OCRat manifest
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-ocrat-manifest
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read ocrat.json from the latest OCRat release
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset_id="$(gh api repos/ukarpenkov/ocrat/releases/latest \
+            --jq '.assets[] | select(.name == "ocrat.json") | .id')"
+          if [ -z "$asset_id" ]; then
+            echo "The latest OCRat release has no ocrat.json asset yet; nothing to sync."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api -H "Accept: application/octet-stream" \
+            "repos/ukarpenkov/ocrat/releases/assets/${asset_id}" \
+            > "$RUNNER_TEMP/ocrat.json"
+
+          version="$(jq -r '.version // empty' "$RUNNER_TEMP/ocrat.json")"
+          url="$(jq -r '.architecture["64bit"].url // empty' "$RUNNER_TEMP/ocrat.json")"
+          hash="$(jq -r '.architecture["64bit"].hash // empty' "$RUNNER_TEMP/ocrat.json")"
+
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version in ocrat.json: ${version}" >&2
+            exit 1
+          fi
+          if [[ ! "$hash" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "Invalid sha256 in ocrat.json: ${hash}" >&2
+            exit 1
+          fi
+          expected="https://github.com/ukarpenkov/ocrat/releases/download/v${version}/ocrat-${version}-win-x64.zip"
+          if [ "$url" != "$expected" ]; then
+            echo "Unexpected URL in ocrat.json: ${url}" >&2
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "The latest release is ocrat ${version}."
+
+      - name: Commit bucket/ocrat.json when it changes
+        if: steps.fetch.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          if cmp -s "$RUNNER_TEMP/ocrat.json" bucket/ocrat.json; then
+            echo "bucket/ocrat.json already matches ocrat ${{ steps.fetch.outputs.version }}."
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/ocrat.json" bucket/ocrat.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/ocrat.json
+          git commit -m "ocrat ${{ steps.fetch.outputs.version }}"
+          git push
