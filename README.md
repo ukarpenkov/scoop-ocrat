@@ -81,7 +81,7 @@ If Windows 11 Smart App Control is enforcing, it may block an unsigned build wit
 1. `v*.*.*` triggers [release.yml](https://github.com/ukarpenkov/ocrat/blob/main/.github/workflows/release.yml) in the OCRat repository.
 2. The Windows job builds `ocrat-<version>-win-x64.zip` and `ocrat-<version>-win-x64-setup.exe`, then writes `win-manifest.json` with the version and both SHA-256 hashes.
 3. The publish job runs `node packaging/scoop.mjs --manifest ... --out ...`, attaches `ocrat.json` to the release, and pushes the same file to `bucket/ocrat.json` here through `SCOOP_BUCKET_DEPLOY_KEY` or `SCOOP_BUCKET_TOKEN`.
-4. If neither credential is available or the push fails, [sync.yml](.github/workflows/sync.yml) runs every 15 minutes, reads `ocrat.json` from the latest release with `gh api`, validates the version, URL, and hash format, and commits `bucket/ocrat.json` only when the bytes changed.
+4. If neither credential is available or the push fails, [sync.yml](.github/workflows/sync.yml) runs every 15 minutes, reads `ocrat.json` from the latest release with `gh api`, validates the version, URL, and hash format, refuses to downgrade the bucket, and commits `bucket/ocrat.json` only when the bytes changed.
 
 `checkver` points at the GitHub repository. `autoupdate` can refresh the URL and hash through Scoop's own tooling, but the release workflow is the source of truth.
 
